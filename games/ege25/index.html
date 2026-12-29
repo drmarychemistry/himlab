@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Лаборатория и Завод · ЕГЭ-25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Unified Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <a class="icon-btn" href="../../index.html" title="В главное меню" style="text-decoration:none">←</a>
+        <span class="stat-chip" id="statSolved">0/10</span>
+        <span class="stat-chip retry-chip hidden" id="retryPill" title="На повтор">↻ <b id="statRetry">0</b></span>
+      </div>
+
+      <div class="hud-center">
+        <span class="attempts-hearts" id="attemptsDots" title="Попытки (жизни)">
+          <span class="heart active" aria-label="жизнь"></span>
+          <span class="heart active" aria-label="жизнь"></span>
+        </span>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="btnReport" title="Сообщить об ошибке">!</button>
+        <button class="icon-btn" id="btnSound" title="Звук">🔊</button>
+        <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+
+    <!-- High-Contrast White Task Card -->
+    <section class="prompt-dock">
+      <div class="prompt-card" id="promptCard">Разделите смесь: железные опилки (Fe) + сера (S)</div>
+    </section>
+
+    <!-- FULL-SCREEN 2.5D Interactive Lab / Factory Bench -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="lab25Canvas"></canvas>
+      <div class="live-caption hidden" id="liveCaption"></div>
+    </main>
+
+    <!-- Post-answer Explanation Dock (always BELOW the 2.5D bench — never hides the animation!) -->
+    <section class="feedback-dock hidden" id="feedbackDock">
+      <div class="feedback-box" id="feedbackBox">
+        <div class="fb-top">
+          <span class="fb-title" id="feedbackTitle">Верно!</span>
+          <button class="btn-primary btn-sm" id="btnNext">Далее →</button>
+        </div>
+        <p class="fb-text" id="feedbackText"></p>
+        <div class="fb-footer">
+          <button class="report-link-btn" id="btnReportInline">⚠ Сообщить об ошибке в задании</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Visual Equipment / Tool 3D Buttons -->
+    <section class="tools-dock" id="toolsDock">
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Settings Modal (4 exact Решу ЕГЭ sections!) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🏭 ЕГЭ · Задание 25</h2>
+        <button class="icon-btn" id="btnCloseSettings" title="Закрыть">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Выберите раздел:</label>
+        <div class="segmented seg-5" id="modeSelect">
+          <button class="seg-btn active" data-mode="all">Всё (25)</button>
+          <button class="seg-btn" data-mode="lab">Лаборатория (10)</button>
+          <button class="seg-btn" data-mode="industry">Промышленность (5)</button>
+          <button class="seg-btn" data-mode="polymers">Полимеры (5)</button>
+          <button class="seg-btn" data-mode="life">Химия и жизнь (5)</button>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <ul>
+          <li>На лабораторном столе стоит реальная смесь, прибор или установка.</li>
+          <li>Выберите подходящее <strong>оборудование или вещество</strong> внизу — и посмотрите живую анимацию опыта!</li>
+          <li>Максимум <strong>2 жизни</strong> — ошибки возвращаются в очередь до 100% решения.</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary btn-large" id="btnStartGame">🧪 Начать</button>
+    </div>
+  </div>
+
+  <!-- Error Report Modal (Google Sheets) -->
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚠ Сообщить об ошибке</h2>
+        <button class="icon-btn" id="btnCloseReport" title="Закрыть">✕</button>
+      </div>
+      <div class="report-context" id="reportContext">Задание: —</div>
+      <div class="setting-group">
+        <label class="setting-label">Что именно не так?</label>
+        <div class="report-reasons" id="reportReasons">
+          <button type="button" class="reason-btn active" data-reason="Ошибка в химии / способе">Ошибка в химии</button>
+          <button type="button" class="reason-btn" data-reason="Неточная визуализация">Визуализация</button>
+          <button type="button" class="reason-btn" data-reason="Опечатка / другое">Опечатка / другое</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label class="setting-label" for="reportComment">Комментарий (необязательно):</label>
+        <textarea id="reportComment" class="report-textarea" rows="3" placeholder="Опишите, что поправить..."></textarea>
+      </div>
+      <div class="report-status hidden" id="reportStatus"></div>
+      <button class="btn-primary btn-large" id="btnSendReport">📨 Отправить</button>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal">
+    <div class="modal-card victory-card">
+      <div class="victory-icon">🏆</div>
+      <h2>Задание 25 пройдено!</h2>
+      <div class="victory-stats">
+        <div class="v-stat"><span class="v-num" id="vTotal">10</span><span class="v-lbl">Заданий</span></div>
+        <div class="v-stat"><span class="v-num" id="vFirstTry">8</span><span class="v-lbl">С 1-й попытки</span></div>
+        <div class="v-stat"><span class="v-num" id="vAccuracy">80%</span><span class="v-lbl">Точность</span></div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn-secondary" href="../../index.html" style="text-decoration:none">← Меню</a>
+        <button class="btn-primary" id="btnPlayAgain">🔄 Ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/vk-init.js"></script>
+  <script src="../../shared/review-store.js"></script>
+  <script src="tasks.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

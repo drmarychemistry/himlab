@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Нужно повторить — ХимЛаб ЕГЭ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="rev-shell">
+    <header class="rev-top">
+      <div class="rev-left">
+        <a class="icon-btn back-btn" href="../../index.html" title="В главное меню">←</a>
+        <span class="rev-brand">📌 Нужно повторить</span>
+      </div>
+      <div class="rev-count-pill" id="totalBadge">0 заданий</div>
+    </header>
+
+    <main class="rev-main" id="reviewRoot"></main>
+  </div>
+
+  <script src="../../shared/vk-init.js"></script>
+  <script src="../../shared/review-store.js"></script>
+  <script>
+    (function () {
+      const root = document.getElementById('reviewRoot');
+      const totalBadge = document.getElementById('totalBadge');
+
+      const META = [
+        { key: 'ege24', num: 'ЗАДАНИЕ 24', name: 'Качественные реакции', icon: '🧪', path: '../ege24/index.html' },
+        { key: 'ege21', num: 'ЗАДАНИЕ 21', name: 'Гидролиз', icon: '💧', path: '../ege21/index.html' },
+        { key: 'chains', num: 'ЗАДАНИЯ 9 и 16', name: 'Цепочки превращений', icon: '⛓️', path: '../chains/index.html' },
+        { key: 'ege25', num: 'ЗАДАНИЕ 25', name: 'Химия и жизнь', icon: '🏭', path: '../ege25/index.html' },
+      ];
+
+      function pluralTasks(n) {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return `${n} задание`;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} задания`;
+        return `${n} заданий`;
+      }
+
+      function render() {
+        const all = window.ChemLabReview.getAll();
+        const total = window.ChemLabReview.count();
+        totalBadge.textContent = pluralTasks(total);
+        root.innerHTML = '';
+
+        if (total === 0) {
+          root.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">🎉</div>
+              <h2>Папка повторения пуста!</h2>
+              <p>Сюда автоматически попадают задания из всех мини-игр, которые не получилось решить с первой попытки. Когда вы переделаете их с первого раза — они исчезнут отсюда.</p>
+              <a class="btn-primary" href="../../index.html">← Вернуться к мини-играм</a>
+            </div>
+          `;
+          return;
+        }
+
+        const intro = document.createElement('div');
+        intro.className = 'rev-hint';
+        intro.textContent = 'Решите задание с первой попытки — и оно автоматически исчезнет из этой папки. Если ошибётесь — останется для повторения.';
+        root.appendChild(intro);
+
+        META.forEach(m => {
+          const items = all[m.key] || [];
+          if (items.length === 0) return;
+
+          const card = document.createElement('section');
+          card.className = 'rev-group';
+          card.innerHTML = `
+            <div class="rg-head">
+              <div class="rg-title-wrap">
+                <span class="rg-num">${m.num}</span>
+                <h2 class="rg-title">${m.icon} ${m.name}</h2>
+              </div>
+              <a class="btn-primary btn-sm" href="${m.path}?review=1">Повторить все (${items.length}) →</a>
+            </div>
+            <div class="rg-list">
+              ${items.map(it => `
+                <a class="rg-item" href="${m.path}?review=1&taskId=${encodeURIComponent(it.id)}">
+                  <span class="rgi-text">${escapeHtml(it.title)}</span>
+                  <span class="rgi-go">Решить →</span>
+                </a>
+              `).join('')}
+            </div>
+          `;
+          root.appendChild(card);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      window.addEventListener('pageshow', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

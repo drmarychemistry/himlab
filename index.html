@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ХимЛаб ЕГЭ — Интерактивный тренажёр</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="hub.css" />
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-top">
+      <div class="hub-brand">
+        <span class="hub-logo">⚗️</span>
+        <span>ХимЛаб ЕГЭ</span>
+      </div>
+      <div class="hub-streak" id="hubStats">4 мини-игры</div>
+    </header>
+
+    <main class="hub-grid">
+      <!-- Game 1: EGE Task 24 -->
+      <a class="game-card ready" href="games/ege24/index.html">
+        <div class="gc-top">
+          <span class="gc-num">ЗАДАНИЕ 24</span>
+          <span class="gc-status ok">Доступно</span>
+        </div>
+        <div class="gc-icon">🧪</div>
+        <h2 class="gc-title">Качественные реакции</h2>
+        <p class="gc-desc">Органика и неорганика: пробирки без подписей, выбор реактива и реальные опыты</p>
+        <div class="gc-cta">Играть →</div>
+      </a>
+
+      <!-- Game 2: EGE Task 21 -->
+      <a class="game-card ready card-ph" href="games/ege21/index.html">
+        <div class="gc-top">
+          <span class="gc-num">ЗАДАНИЕ 21</span>
+          <span class="gc-status ok">Доступно</span>
+        </div>
+        <div class="gc-icon">💧</div>
+        <h2 class="gc-title">Гидролиз</h2>
+        <p class="gc-desc">Расставь 4 раствора по возрастанию или убыванию pH и проверь универсальным индикатором</p>
+        <div class="gc-cta">Играть →</div>
+      </a>
+
+      <!-- Game 3: EGE Tasks 9 & 16 -->
+      <a class="game-card ready" href="games/chains/index.html">
+        <div class="gc-top">
+          <span class="gc-num">ЗАДАНИЯ 9 и 16</span>
+          <span class="gc-status ok">Доступно</span>
+        </div>
+        <div class="gc-icon">⛓️</div>
+        <h2 class="gc-title">Цепочки превращений</h2>
+        <p class="gc-desc">Синтез в колбах и стаканах: определи вещества X и Y в неорганике (№9) и органике (№16)</p>
+        <div class="gc-cta">Играть →</div>
+      </a>
+
+      <!-- Game 4: EGE Task 25 -->
+      <a class="game-card ready card-ph" href="games/ege25/index.html">
+        <div class="gc-top">
+          <span class="gc-num">ЗАДАНИЕ 25</span>
+          <span class="gc-status ok">Доступно</span>
+        </div>
+        <div class="gc-icon">🏭</div>
+        <h2 class="gc-title">Химия и жизнь</h2>
+        <p class="gc-desc">Применение веществ, полимеры и мономеры, заводы H₂SO₄ и нефти, посуда и разделение смесей</p>
+        <div class="gc-cta">Играть →</div>
+      </a>
+
+      <!-- Window 5: Review / Mistakes Bank -->
+      <a class="game-card ready card-review" href="games/review/index.html" id="reviewCard">
+        <div class="gc-top">
+          <span class="gc-num">РАБОТА НАД ОШИБКАМИ</span>
+          <span class="gc-status rev-badge" id="reviewCountBadge">0 заданий</span>
+        </div>
+        <div class="rev-card-body">
+          <div class="gc-icon">📌</div>
+          <div class="rev-card-text">
+            <h2 class="gc-title">Нужно повторить</h2>
+            <p class="gc-desc">Сюда автоматически попадают задания со всех мини-игр, которые не получились с первого раза. Решите с первой попытки — и задание исчезнет из папки!</p>
+          </div>
+          <div class="gc-cta">Открыть →</div>
+        </div>
+      </a>
+    </main>
+  </div>
+
+  <script src="shared/vk-init.js"></script>
+  <script src="shared/review-store.js"></script>
+  <script>
+    (function () {
+      const badge = document.getElementById('reviewCountBadge');
+      function plural(n) {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return `${n} задание`;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} задания`;
+        return `${n} заданий`;
+      }
+      function updateReviewBadge() {
+        const cnt = window.ChemLabReview ? window.ChemLabReview.count() : 0;
+        badge.textContent = plural(cnt);
+        badge.classList.toggle('has-items', cnt > 0);
+      }
+      window.addEventListener('pageshow', updateReviewBadge);
+      updateReviewBadge();
+    })();
+  </script>
+</body>
+</html>

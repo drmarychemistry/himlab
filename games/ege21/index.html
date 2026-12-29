@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Шкала pH · ЕГЭ-21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (Exact unified Hub style) -->
+    <header class="hud">
+      <div class="hud-left">
+        <a class="icon-btn" href="../../index.html" title="В главное меню" style="text-decoration:none">←</a>
+        <span class="stat-chip" id="statSolved">0/10</span>
+        <span class="stat-chip retry-chip hidden" id="retryPill" title="На повтор">↻ <b id="statRetry">0</b></span>
+      </div>
+
+      <div class="hud-center">
+        <span class="attempts-hearts" id="attemptsDots" title="Попытки (жизни)">
+          <span class="heart active" aria-label="жизнь"></span>
+          <span class="heart active" aria-label="жизнь"></span>
+        </span>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="btnReport" title="Сообщить об ошибке">!</button>
+        <button class="icon-btn" id="btnSound" title="Звук">🔊</button>
+        <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+
+    <!-- Fixed Reference pH Scale + Direction Banner + 4 Substance Cards (TOP!) -->
+    <section class="cards-dock">
+      <div class="ph-scale-bar" id="phScaleBar">
+        <span class="ph-end">0 · Кислая</span>
+        <span class="ph-mid">7 · Нейтральная</span>
+        <span class="ph-end">14 · Щелочная</span>
+      </div>
+      <div class="dir-banner" id="dirBanner">В порядке ВОЗРАСТАНИЯ pH</div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- 2.5D Lab Stage: 4 Test Tubes (always 100% visible!) -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="phCanvas"></canvas>
+    </main>
+
+    <!-- Post-answer Explanation Panel (sits BELOW the tubes so indicator colors stay visible!) -->
+    <section class="feedback-dock hidden" id="feedbackOverlay">
+      <div class="feedback-box" id="feedbackBox">
+        <div class="fb-top">
+          <span class="fb-title" id="feedbackTitle">Верно!</span>
+          <button class="btn-primary btn-sm" id="btnNext">Далее →</button>
+        </div>
+        <p class="fb-text" id="feedbackText"></p>
+        <div class="fb-order" id="feedbackOrder"></div>
+        <div class="fb-footer">
+          <button class="report-link-btn" id="btnReportInline">⚠ Сообщить об ошибке в задании</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Bar -->
+    <section class="action-dock" id="actionDock">
+      <div class="action-row">
+        <button class="btn-secondary" id="btnClear">↺ Сбросить</button>
+        <button class="btn-primary btn-check" id="btnCheck" disabled>🧪 Проверить индикатором</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>💧 Гидролиз · ЕГЭ-21</h2>
+        <button class="icon-btn" id="btnCloseSettings" title="Закрыть">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Заданий в раунде:</label>
+        <div class="segmented" id="countSelect">
+          <button class="seg-btn active" data-count="10">10</button>
+          <button class="seg-btn" data-count="20">20</button>
+          <button class="seg-btn" data-count="all">Все (25)</button>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <ul>
+          <li>Даны <strong>4 водных раствора</strong> одинаковой концентрации (0,1 М).</li>
+          <li>Перетащите (или тапните) карточки в пробирки <strong>1 → 2 → 3 → 4</strong> в нужном порядке pH.</li>
+          <li>Нажмите <strong>«Проверить индикатором»</strong> (макс. 2 жизни). Ошибки возвращаются в очередь до 100% решения.</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary btn-large" id="btnStartGame">💧 Начать</button>
+    </div>
+  </div>
+
+  <!-- Error Report Modal (Google Sheets) -->
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚠ Сообщить об ошибке</h2>
+        <button class="icon-btn" id="btnCloseReport" title="Закрыть">✕</button>
+      </div>
+      <div class="report-context" id="reportContext">Задание: —</div>
+      <div class="setting-group">
+        <label class="setting-label">Что именно не так?</label>
+        <div class="report-reasons" id="reportReasons">
+          <button type="button" class="reason-btn active" data-reason="Ошибка в порядке pH">Ошибка в pH</button>
+          <button type="button" class="reason-btn" data-reason="Неверный гидролиз / объяснение">Неверный разбор</button>
+          <button type="button" class="reason-btn" data-reason="Опечатка / другое">Опечатка / другое</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label class="setting-label" for="reportComment">Комментарий (необязательно):</label>
+        <textarea id="reportComment" class="report-textarea" rows="3" placeholder="Опишите, что показалось неточным..."></textarea>
+      </div>
+      <div class="report-status hidden" id="reportStatus"></div>
+      <button class="btn-primary btn-large" id="btnSendReport">📨 Отправить</button>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal">
+    <div class="modal-card victory-card">
+      <div class="victory-icon">🏆</div>
+      <h2>Шкала pH покорена!</h2>
+      <div class="victory-stats">
+        <div class="v-stat"><span class="v-num" id="vTotal">10</span><span class="v-lbl">Заданий</span></div>
+        <div class="v-stat"><span class="v-num" id="vFirstTry">8</span><span class="v-lbl">С 1-й попытки</span></div>
+        <div class="v-stat"><span class="v-num" id="vAccuracy">80%</span><span class="v-lbl">Точность</span></div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn-secondary" href="../../index.html" style="text-decoration:none">← Меню</a>
+        <button class="btn-primary" id="btnPlayAgain">🔄 Ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/vk-init.js"></script>
+  <script src="../../shared/review-store.js"></script>
+  <script src="tasks.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

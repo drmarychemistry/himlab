@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ХимЛаб ЕГЭ-24</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Single-Row Top Bar -->
+    <header class="hud">
+      <div class="hud-left">
+        <a class="icon-btn" href="../../index.html" title="В главное меню" style="text-decoration:none">←</a>
+        <span class="stat-chip" id="statSolved">0/10</span>
+        <span class="stat-chip retry-chip hidden" id="retryPill" title="На повтор">↻ <b id="statRetry">0</b></span>
+      </div>
+
+      <div class="hud-center">
+        <span class="attempts-hearts" id="attemptsDots" title="Попытки (жизни)">
+          <span class="heart active" aria-label="жизнь"></span>
+          <span class="heart active" aria-label="жизнь"></span>
+        </span>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="btnReport" title="Сообщить об ошибке">!</button>
+        <button class="icon-btn" id="btnSound" title="Звук">🔊</button>
+        <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+
+    <!-- Draggable / Tappable Substance Nameplates (AT TOP!) -->
+    <section class="labels-dock" id="labelsDock">
+      <div class="dock-hint" id="dockHint">Перетащите табличку на пробирку</div>
+      <div class="labels-row" id="labelsRow"></div>
+    </section>
+
+    <!-- 2.5D Interactive Lab Canvas (fills available middle space) -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="labCanvas"></canvas>
+
+      <!-- Compact reaction badges right inside stage bottom -->
+      <div class="reaction-strip hidden" id="reactionStrip">
+        <div class="r-badge" id="readoutLeft">—</div>
+        <div class="r-badge" id="readoutRight">—</div>
+      </div>
+
+      <!-- Compact floating feedback overlay (no scroll!) -->
+      <div class="feedback-overlay hidden" id="feedbackOverlay">
+        <div class="feedback-box" id="feedbackBox">
+          <div class="fb-top">
+            <span class="fb-title" id="feedbackTitle">Верно!</span>
+            <button class="btn-primary btn-sm" id="btnNext">Далее →</button>
+          </div>
+          <p class="fb-text" id="feedbackText"></p>
+          <div class="fb-eq" id="feedbackEq"></div>
+          <div class="fb-footer">
+            <button class="report-link-btn" id="btnReportInline">⚠ Сообщить об ошибке в задании</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Compact Reagent Rack (always fits without scroll) -->
+    <section class="reagent-dock">
+      <div class="reagent-rack" id="reagentRack"></div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚗️ ХимЛаб ЕГЭ-24</h2>
+        <button class="icon-btn" id="btnCloseSettings" title="Закрыть">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Раздел:</label>
+        <div class="segmented" id="modeSelect">
+          <button class="seg-btn active" data-mode="all">Всё (40)</button>
+          <button class="seg-btn" data-mode="inorganic">Неорганика (20)</button>
+          <button class="seg-btn" data-mode="organic">Органика (20)</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Заданий в раунде:</label>
+        <div class="segmented" id="countSelect">
+          <button class="seg-btn active" data-count="10">10</button>
+          <button class="seg-btn" data-count="20">20</button>
+          <button class="seg-btn" data-count="all">Все</button>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <ul>
+          <li>В двух пробирках без подписей — два вещества.</li>
+          <li>Прилейте реактив (макс. <strong>2 попытки</strong>), посмотрите реакцию и <strong>перетащите таблички</strong> с названиями на нужные пробирки.</li>
+          <li>При ошибке задание вернётся позже, пока все не будут решены верно.</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary btn-large" id="btnStartGame">🧪 Начать</button>
+    </div>
+  </div>
+
+  <!-- Error Report Modal (Google Sheets) -->
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚠ Сообщить об ошибке</h2>
+        <button class="icon-btn" id="btnCloseReport" title="Закрыть">✕</button>
+      </div>
+
+      <div class="report-context" id="reportContext">Задание: —</div>
+
+      <div class="setting-group">
+        <label class="setting-label">Что именно не так?</label>
+        <div class="report-reasons" id="reportReasons">
+          <button type="button" class="reason-btn active" data-reason="Ошибка в химической реакции">Ошибка в реакции</button>
+          <button type="button" class="reason-btn" data-reason="Неверный цвет / признак">Неверный признак</button>
+          <button type="button" class="reason-btn" data-reason="Опечатка / другое">Опечатка / другое</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="reportComment">Комментарий (необязательно):</label>
+        <textarea id="reportComment" class="report-textarea" rows="3" placeholder="Например: здесь должен идти совместный гидролиз..."></textarea>
+      </div>
+
+      <div class="report-status hidden" id="reportStatus"></div>
+
+      <button class="btn-primary btn-large" id="btnSendReport">📨 Отправить</button>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal">
+    <div class="modal-card victory-card">
+      <div class="victory-icon">🏆</div>
+      <h2>Все пары определены!</h2>
+      <div class="victory-stats">
+        <div class="v-stat"><span class="v-num" id="vTotal">10</span><span class="v-lbl">Заданий</span></div>
+        <div class="v-stat"><span class="v-num" id="vFirstTry">8</span><span class="v-lbl">С 1-й попытки</span></div>
+        <div class="v-stat"><span class="v-num" id="vAccuracy">80%</span><span class="v-lbl">Точность</span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnVictorySettings">⚙️ Настройки</button>
+        <button class="btn-primary" id="btnPlayAgain">🔄 Ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/vk-init.js"></script>
+  <script src="../../shared/review-store.js"></script>
+  <script src="tasks.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
