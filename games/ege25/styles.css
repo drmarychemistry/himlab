@@ -139,7 +139,14 @@ button { font-family: 'Montserrat', 'Segoe UI', sans-serif; font-weight: 900; cu
   display: block;
   overflow: visible;
 }
-.tool-label { font-size: 13.5px; font-weight: 900; line-height: 1.15; }
+.tool-label {
+  font-size: clamp(10.5px, 3vw, 13.5px);
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
 
 /* Feedback Dock (below bench) */
 .feedback-dock {
